@@ -1,0 +1,26 @@
+[
+  {
+    "file": "tenancy.txt",
+    "question": "How quickly does the tenant have to report a leak?",
+    "expected": "within 48 hours",
+    "why": "Short contract, different wording from the text"
+  },
+  {
+    "file": "manual.txt",
+    "question": "What should I do if the fan rattles?",
+    "expected": "tighten the screw at the back of the stand",
+    "why": "Product manual, answer is an instruction"
+  },
+  {
+    "file": "handbook_long.txt",
+    "question": "Where is the fire assembly point?",
+    "expected": "the car park behind the bakery",
+    "why": "Long document, answer is beyond the first window"
+  },
+  {
+    "file": "tenancy.txt",
+    "question": "How much does a parking space cost?",
+    "expected": null,
+    "why": "The document does not say"
+  }
+]

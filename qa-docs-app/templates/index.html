@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask your document</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <h1>Ask your document</h1>
+  <p>Add a document, ask a question, and see where the answer is written. If it is not there, the page says so.</p>
+
+  {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+  {% if result %}
+  <section class="result" id="result">
+    <p class="question">{{ form.question }}</p>
+    {% if result.found %}
+      <p class="answer">{{ result.answer }}</p>
+    {% else %}
+      <p class="answer none">Not found in this document</p>
+    {% endif %}
+    <p class="confidence">
+      Confidence {{ '%.1f' % (100 * result.confidence) }}%
+      <meter min="0" max="1" value="{{ result.confidence }}"></meter>
+    </p>
+    <div class="document" id="document">
+      {%- if result.found -%}
+        {{ document[:result.start_char] }}<mark id="hit">{{ document[result.start_char:result.end_char] }}</mark>{{ document[result.end_char:] }}
+      {%- else -%}{{ document }}{%- endif -%}
+    </div>
+  </section>
+  {% endif %}
+
+  <p class="statement"><strong>What this is for:</strong> finding a passage quickly in an English document.
+  It is a student project and it makes mistakes. The confidence is the model's own score, not a guarantee.
+  Read the highlighted text yourself, and do not rely on it for legal, medical or financial decisions.</p>
+
+  <form method="post" enctype="multipart/form-data">
+    <label for="doc">Document text</label>
+    <textarea id="doc" name="document" rows="9">{{ form.document or '' }}</textarea>
+    <label for="file">Or upload a file (.txt, .pdf, .docx). An uploaded file replaces the text above.</label>
+    <input id="file" type="file" name="file">
+    <label for="q">Question</label>
+    <input id="q" type="text" name="question" value="{{ form.question or '' }}">
+    <label for="s">How sure must the model be before it answers?</label>
+    <select id="s" name="strictness">
+      {% for value, text in [('relaxed','Relaxed: answer more often'),('balanced','Balanced'),('strict','Strict: answer only when very sure')] %}
+      <option value="{{ value }}" {{ 'selected' if (form.strictness or 'balanced') == value }}>{{ text }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Find the answer</button>
+  </form>
+</main>
+<script>
+  // Scroll the document box (not the page) to the highlighted answer.
+  const hit = document.getElementById('hit'), box = document.getElementById('document');
+  if (hit) box.scrollTop = hit.offsetTop - box.offsetTop - 60;
+</script>
+</body>
+</html>
